@@ -158,20 +158,24 @@ const server = http.createServer((req, res) => {
                     res.end()
                 }        
     } else if (url.startsWith('/user/') && method === 'PATCH') {
-        const id = url.split('/')[2]
-        const existingUser = users.findIndex(user => user.id == id)
-
-                if (existingUser === -1) {
-                    res.writeHead(404, { 'content-type': 'application/json' })
-                    res.write(JSON.stringify({message: `User doesn't exist`}))
-                    res.end()
-                } else {
-                    users.splice(existingUser, 1)
-                    saveUsers(users, userList)
-                    res.writeHead(200, { 'content-type': 'application/json' })
-                    res.write(JSON.stringify({message: 'Done, user deleted'}))
-                    res.end()
-                }        
+        let data = ''
+        req.on('data', (chunk) => {
+            data += chunk
+        })
+        req.on('end', () => {
+            console.log(data);
+            const {id,password}=JSON.parse(data)
+            const matchedAccount = users.find(user => {
+                if (user.id == id) {
+                    user.password = password
+                }
+                return user
+            })
+            console.log({ matchedAccount });
+            
+            res.writeHead(200, { "content-type": 'application/json' })
+            res.write(JSON.stringify({message:'Done', matchedAccount}))
+        })
     } else {
         res.writeHead(404, { 'content-type': 'text/html' })
         res.write("<h1>Invalid route</h1>")
