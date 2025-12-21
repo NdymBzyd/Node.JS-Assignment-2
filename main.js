@@ -49,6 +49,7 @@
 // readStream.pipe(createGzip()).pipe(destZIPStream)
 
 // // Q2
+const { match } = require('node:assert')
 const fs = require('node:fs')
 const http = require('node:http')
 const path = require('node:path')
@@ -172,9 +173,14 @@ const server = http.createServer((req, res) => {
                 return user
             })
             console.log({ matchedAccount });
-            
+            if (matchedAccount) {
             res.writeHead(200, { "content-type": 'application/json' })
             res.write(JSON.stringify({message:'Done', matchedAccount}))
+            } else {
+            res.writeHead(404, { "content-type": 'application/json' })
+            res.write(JSON.stringify({message:'User not found'}))
+
+            }
         })
     } else {
         res.writeHead(404, { 'content-type': 'text/html' })
